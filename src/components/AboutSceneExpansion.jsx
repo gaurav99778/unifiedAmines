@@ -22,7 +22,7 @@ export default function AboutSceneExpansion() {
       animation: gsap.timeline()
         // Expand the container width/height from small to massive
         .to(imageContainerRef.current, {
-          width: '100vw',
+          width: '100%',
           height: '100vh',
           borderRadius: '0px',
           ease: 'power2.inOut'

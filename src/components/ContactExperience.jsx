@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import {
   ArrowRight,
   Mail,
@@ -94,44 +95,47 @@ export default function ContactExperience() {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 80%",
+          start: "top 85%",
         },
       });
 
+      // Synchronized reveal: both left ("Let's Connect") and right ("Send an Inquiry") reveal simultaneously
       tl.fromTo(
         titleRef.current,
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1, ease: "power3.out" },
+        { y: 35, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" },
+        0
       )
         .fromTo(
           descRef.current,
-          { y: 30, opacity: 0 },
+          { y: 25, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
-          "-=0.6",
+          0.1
         )
         .fromTo(
           cardsRef.current,
-          { y: 40, opacity: 0 },
+          { y: 30, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.8,
-            stagger: 0.15,
+            duration: 0.75,
+            stagger: 0.08,
             ease: "power3.out",
           },
-          "-=0.4",
+          0.15
         )
         .fromTo(
           formRef.current,
-          { x: 50, opacity: 0 },
+          { x: 70, opacity: 0 },
           { x: 0, opacity: 1, duration: 1, ease: "power3.out" },
-          "-=0.8",
+          0
         );
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
+  const location = useLocation();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -141,6 +145,37 @@ export default function ContactExperience() {
   });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle, loading, sent, success_modal, error
+
+  // Pre-fill message based on footer query parameter
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const subject = params.get('subject');
+    if (subject === 'custom-synthesis') {
+      setFormData(prev => ({
+        ...prev,
+        message: prev.message || 'Inquiry regarding Custom Chemical Synthesis & Batch R&D formulations.'
+      }));
+    } else if (subject === 'tds-request') {
+      setFormData(prev => ({
+        ...prev,
+        message: prev.message || 'Requesting Technical Data Sheet (TDS) and Safety Data Sheet (SDS) documentation for your products.'
+      }));
+    }
+
+    if (location.hash === '#inquiry-form' || subject) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById('inquiry-form');
+        if (el) {
+          if (window.lenis) {
+            window.lenis.scrollTo(el, { offset: -80, duration: 1 });
+          } else {
+            el.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [location.search, location.hash]);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -286,7 +321,7 @@ export default function ContactExperience() {
             </div>
           </div>
 
-          <div className="contact-form glass-panel" ref={formRef}>
+          <div className="contact-form glass-panel" id="inquiry-form" ref={formRef}>
             <h3 className="form-title">Send an Inquiry</h3>
             <form className="form" onSubmit={handleSubmit} noValidate>
               <div className="form-group">

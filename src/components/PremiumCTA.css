@@ -116,24 +116,35 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 2.8vw, 3rem);
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .cta-container {
+    padding: 0 1.25rem;
+  }
 }
 
 .cta-label {
   font-family: var(--font-mono);
-  font-size: 0.9rem;
-  letter-spacing: 0.3em;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
   color: rgba(255, 255, 255, 0.6);
   text-transform: uppercase;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .cta-heading {
   font-family: var(--font-display);
-  font-size: 4.5rem;
-  font-weight: 600;
+  font-size: clamp(3rem, 5.8vw, 4.8rem);
+  font-weight: 700;
   line-height: 1.1;
   color: #fff;
-  margin-bottom: 2rem;
+  margin-bottom: 1.8rem;
 }
 
 .cta-heading .line {
@@ -149,12 +160,12 @@
 }
 
 .cta-subtext {
-  font-family: var(--font-sans);
-  font-size: 1.2rem;
+  font-family: var(--font-body);
+  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
   color: var(--text-silver);
-  line-height: 1.6;
+  line-height: 1.7;
   max-width: 700px;
-  margin: 0 auto 3.5rem auto;
+  margin: 0 auto 3rem auto;
 }
 
 /* Buttons */
@@ -235,19 +246,24 @@
 
 @media (max-width: 768px) {
   .cta-heading {
-    font-size: 3rem;
+    font-size: clamp(2rem, 7.5vw, 3rem);
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
   .cta-subtext {
     font-size: 1.05rem;
     padding: 0 1rem;
+    word-break: break-word;
   }
   .cta-buttons {
     flex-direction: column;
     width: 100%;
-    padding: 0 2rem;
+    padding: 0 1rem;
+    box-sizing: border-box;
   }
   .cta-primary-btn, .cta-secondary-btn {
     width: 100%;
     justify-content: center;
+    box-sizing: border-box;
   }
 }

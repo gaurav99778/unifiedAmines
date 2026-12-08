@@ -74,3 +74,9 @@
   height: 50px !important;
   border-color: rgba(255, 255, 255, 0.8);
 }
+
+@media (hover: none) or (pointer: coarse) {
+  .mouse-follower {
+    display: none !important;
+  }
+}

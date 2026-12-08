@@ -157,14 +157,10 @@
   display: block;
 }
 
-/* SVG Elements & Transitions */
+/* SVG Elements */
 .continent-silhouette {
-  transition: fill 0.3s ease, stroke 0.3s ease;
-}
-
-.ecosystem-svg:hover .continent-silhouette {
-  fill: rgba(255, 255, 255, 0.045);
-  stroke: rgba(255, 255, 255, 0.14);
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: rgba(255, 255, 255, 0.18);
 }
 
 /* Corridors Layer */

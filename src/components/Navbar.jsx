@@ -17,7 +17,7 @@ export default function Navbar() {
   // Scroll detection
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 80);
+      setScrolled(window.scrollY > 20);
     };
     
     window.addEventListener('scroll', handleScroll);
@@ -31,20 +31,50 @@ export default function Navbar() {
     return () => clearTimeout(t);
   }, [location.pathname]);
 
-  // Handle mobile menu scroll locking and animation
+  // Handle mobile menu scroll locking, Lenis pause, and animation
   useEffect(() => {
     if (mobileMenuOpen) {
+      if (window.lenis) {
+        window.lenis.stop();
+      }
       document.body.style.overflow = 'hidden';
       // Animate links in
       gsap.fromTo('.mobile-nav-link, .mobile-nav-cta', 
-        { y: 50, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: 'power3.out', delay: 0.2 }
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power3.out', delay: 0.15 }
       );
     } else {
+      if (window.lenis) {
+        window.lenis.start();
+      }
       document.body.style.overflow = '';
     }
     return () => {
+      if (window.lenis) {
+        window.lenis.start();
+      }
       document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
+  // Handle escape key and screen resize for mobile menu
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleResize = () => {
+      if (window.innerWidth > 1024 && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
     };
   }, [mobileMenuOpen]);
 
@@ -58,10 +88,10 @@ export default function Navbar() {
       { y: 0, opacity: 1, duration: 1, ease: 'power3.out' }
     );
     
-    // Prominent Logo Reveal
+    // Prominent Logo Reveal (crystal clear entrance, no blur filter rasterization)
     tl.fromTo(logoRef.current,
-      { scale: 0.8, opacity: 0, filter: 'blur(10px)' },
-      { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 1.2, ease: 'expo.out' },
+      { scale: 0.9, opacity: 0, y: -4 },
+      { scale: 1, opacity: 1, y: 0, duration: 1, ease: 'power3.out' },
       "-=0.6"
     );
 
@@ -76,14 +106,21 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav ref={navRef} className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
-      <div className="navbar-container">
+    <>
+      <div className={`navbar-scrim ${scrolled ? 'visible' : ''}`} aria-hidden="true" />
+      <nav ref={navRef} className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
+        <div className="navbar-container">
         {/* Prominent Logo */}
         <Link to="/" className="navbar-logo interactive" ref={logoRef}>
           <img 
-            src="/logo.png" 
+            src="/logo.png?v=2" 
+            srcSet="/logo.png?v=2 1x, /logo-hd.png?v=2 2x"
             alt="Unified Amines Logo" 
             className="logo-image"
+            width="190"
+            height="46"
+            loading="eager"
+            decoding="async"
             onError={(e) => { 
               e.target.style.display = 'none'; 
               e.target.nextSibling.style.display = 'block'; 
@@ -117,31 +154,43 @@ export default function Navbar() {
           </MagneticButton>
         </div>
 
-        <button 
-          className={`mobile-menu-btn interactive ${mobileMenuOpen ? 'active' : ''}`} 
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          <div className="hamburger">
-            <span className="hamburger-line"></span>
-            <span className="hamburger-line"></span>
-          </div>
-        </button>
-      </div>
+          <button 
+            type="button"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            className={`mobile-menu-btn interactive ${mobileMenuOpen ? 'active' : ''}`} 
+            onClick={() => setMobileMenuOpen(prev => !prev)}
+          >
+            <div className="hamburger">
+              <span className="hamburger-line"></span>
+              <span className="hamburger-line"></span>
+            </div>
+          </button>
+        </div>
+      </nav>
 
-      {/* Mobile Menu Overlay */}
-      <div className={`mobile-menu-overlay ${mobileMenuOpen ? 'open' : ''}`}>
+      {/* Mobile Menu Overlay - OUTSIDE <nav> so it occupies the full viewport without transform clipping */}
+      <div 
+        className={`mobile-menu-overlay ${mobileMenuOpen ? 'open' : ''}`}
+        aria-hidden={!mobileMenuOpen}
+        data-lenis-prevent
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            setMobileMenuOpen(false);
+          }
+        }}
+      >
         <div className="mobile-menu-content">
           <NavLink to="/" end className="mobile-nav-link interactive" onClick={() => setMobileMenuOpen(false)}>Home</NavLink>
           <NavLink to="/about" className="mobile-nav-link interactive" onClick={() => setMobileMenuOpen(false)}>About Us</NavLink>
           <NavLink to="/products" className="mobile-nav-link interactive" onClick={() => setMobileMenuOpen(false)}>Products</NavLink>
           <NavLink to="/contact" className="mobile-nav-link interactive" onClick={() => setMobileMenuOpen(false)}>Contact Us</NavLink>
-          <div className="mobile-nav-cta" style={{ marginTop: '3rem' }}>
+          <div className="mobile-nav-cta">
             <Link to="/contact" className="primary-btn interactive" onClick={() => setMobileMenuOpen(false)}>
               Request a Quote
             </Link>
           </div>
         </div>
       </div>
-    </nav>
+    </>
   );
 }

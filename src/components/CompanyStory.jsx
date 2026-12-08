@@ -10,7 +10,7 @@ export default function CompanyStory() {
   const textRef = useRef(null);
 
   // The story text defined as a constant to easily map over it in React
-  const storyText = "We began with a single molecular vision. Today, we are engineering the building blocks of tomorrow, pushing the boundaries of what is possible in chemical synthesis and sustainable innovation.";
+  const storyText = "We began with a single molecular vision. Today, we are engineering the building blocks of tomorrow, pushing the boundaries of what is possible in chemical synthesis and sustainable innovation. From our advanced synthesis hub in Nardana to worldwide distribution corridors, we deliver the uncompromising purity and precision that power global industries.";
   const words = storyText.split(' ');
 
   useLayoutEffect(() => {
@@ -45,7 +45,7 @@ export default function CompanyStory() {
   }, []);
 
   return (
-    <section className="section company-story" ref={sectionRef}>
+    <section className="section company-story" id="heritage" ref={sectionRef}>
       <div className="container story-container">
         
         <h2 className="section-title text-gradient story-heading">Our Story</h2>

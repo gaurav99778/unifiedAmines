@@ -1,7 +1,8 @@
 .scene-pinned {
   position: relative;
   display: flex;
-  width: 100vw;
+  width: 100%;
+  max-width: 100%;
   background-color: var(--bg-deep-space);
 }
 
@@ -61,7 +62,8 @@
   }
   
   .scene-pinned-right {
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
     /* Pinned effect is harder on mobile, usually we just stick it to top */
     position: sticky;
     top: 0;
@@ -69,7 +71,9 @@
   }
   
   .scene-pinned-left {
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     padding: 20vh 5vw;
   }
   

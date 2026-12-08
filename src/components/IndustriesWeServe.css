@@ -1,25 +1,65 @@
 .industries-section {
   background: var(--bg-deep-space);
   position: relative;
+  padding: 6rem 0;
+}
+
+.industries-container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 2.8vw, 3rem);
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .industries-container {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .industries-container {
+    padding: 0 1rem;
+  }
 }
 
 .industries-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .industries-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .industries-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 }
 
 .industry-card {
   position: relative;
-  padding: 3rem 2rem;
+  padding: 2.2rem 1.75rem;
+  border-radius: 22px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-  border-color: rgba(255, 255, 255, 0.05);
-  cursor: default;
+  transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+  background: rgba(15, 18, 26, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
 }
 
 .industry-hover-bg {

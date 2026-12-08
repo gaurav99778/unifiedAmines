@@ -78,11 +78,11 @@
 
 .location-title {
   font-family: var(--font-display);
-  font-size: 3rem;
+  font-size: clamp(2.2rem, 3.4vw, 2.8rem);
   color: #fff;
   margin-bottom: 0;
-  font-weight: 500;
-  line-height: 1.1;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 .address-container {
@@ -194,11 +194,42 @@
   }
   
   .location-title {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
+    word-break: break-word;
   }
   
   .icon-wrapper {
     width: 60px;
     height: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .location-card {
+    padding: 1.5rem 1.15rem;
+    min-height: auto;
+  }
+  
+  .card-accent-line {
+    left: 1.15rem;
+  }
+  
+  .location-title {
+    font-size: clamp(1.5rem, 6vw, 1.95rem);
+  }
+
+  .card-top {
+    gap: 0.75rem;
+  }
+
+  .icon-wrapper {
+    width: 46px;
+    height: 46px;
+  }
+
+  .premium-map-btn {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
   }
 }

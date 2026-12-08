@@ -19,10 +19,9 @@
 
 .mfg-fullwidth-container {
   position: relative;
-  width: 100vw;
+  width: 100%;
+  max-width: 100%;
   height: 90vh; /* Massive cinematic feel */
-  left: 50%;
-  transform: translateX(-50%);
   overflow: hidden;
 }
 

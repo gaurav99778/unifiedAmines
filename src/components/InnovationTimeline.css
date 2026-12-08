@@ -1,4 +1,5 @@
 .timeline-section {
+  --timeline-card-w: 450px;
   background-color: var(--bg-deep-space);
   position: relative;
   overflow: hidden;
@@ -11,8 +12,26 @@
 .timeline-header {
   position: absolute;
   top: var(--space-md);
+  left: 0;
   width: 100%;
   z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.timeline-header .container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.timeline-header h2 {
+  text-align: center;
+  margin: 0 auto;
 }
 
 .timeline-scroll-wrapper {
@@ -20,13 +39,13 @@
   height: 100%;
   display: flex;
   align-items: center;
-  padding-left: calc(50vw - 200px); /* Center the first item */
+  padding-left: calc(50vw - (var(--timeline-card-w) / 2)); /* Center the first item */
 }
 
 .timeline-track {
   display: flex;
   gap: var(--space-xl);
-  padding-right: calc(50vw - 200px); /* Center the last item */
+  padding-right: calc(50vw - (var(--timeline-card-w) / 2)); /* Center the last item */
   position: relative;
 }
 
@@ -58,8 +77,8 @@
 
 .timeline-item {
   position: relative;
-  width: 400px;
-  padding: 3rem;
+  width: var(--timeline-card-w);
+  padding: 2.75rem 2.5rem;
   flex-shrink: 0;
   z-index: 2;
   transform-style: preserve-3d;
@@ -77,20 +96,22 @@
 
 .timeline-year {
   font-family: var(--font-display);
-  font-size: 5rem;
+  font-size: 4.5rem;
   font-weight: 900;
   color: transparent !important; /* Never fill with color */
   -webkit-text-stroke: 1px rgba(200, 200, 200, calc(0.4 + (var(--proximity, 0) * 0.6)));
   position: absolute;
-  top: -2rem;
-  right: -1rem;
+  top: -2.35rem;
+  right: -0.75rem;
   z-index: 0;
   opacity: calc(0.35 + (var(--proximity, 0) * 0.65)); /* Never disappear, min 35% */
   transition: transform 0.45s cubic-bezier(0.215, 0.610, 0.355, 1.000),
               filter 0.45s cubic-bezier(0.215, 0.610, 0.355, 1.000),
               -webkit-text-stroke 0.45s cubic-bezier(0.215, 0.610, 0.355, 1.000);
-  transform-origin: center center;
+  transform-origin: right center;
   filter: drop-shadow(0 0 0px rgba(255, 90, 0, 0));
+  pointer-events: none;
+  user-select: none;
 }
 
 .timeline-item:hover .timeline-year {
@@ -105,13 +126,15 @@
 
 .timeline-content h3 {
   color: var(--color-brand-gold);
-  font-size: 1.8rem;
-  margin-bottom: 1rem;
+  font-size: 1.55rem;
+  margin-bottom: 0.9rem;
+  white-space: nowrap;
 }
 
 .timeline-content p {
-  font-size: 1rem;
+  font-size: 1.05rem;
   color: var(--text-silver);
+  line-height: 1.65;
   margin: 0;
 }
 
@@ -165,6 +188,7 @@
   -webkit-text-stroke: 1px rgba(255, 90, 0, 1);
   /* Use drop-shadow on the element so it only shadows the outline stroke, keeping the center perfectly transparent */
   filter: drop-shadow(0 0 12px rgba(255, 90, 0, 0.8)) drop-shadow(0 0 24px rgba(255, 90, 0, 0.4));
+  transform-origin: right center;
   transform: translateZ(30px) scale(1.04); /* Slight scale */
 }
 
@@ -187,3 +211,25 @@
   50% { box-shadow: 0 0 15px rgba(255, 90, 0, 0.6), 0 0 25px rgba(255, 90, 0, 0.3); }
   100% { box-shadow: 0 0 10px rgba(255, 90, 0, 0.4), 0 0 20px rgba(255, 90, 0, 0.2); }
 }
+
+@media (max-width: 768px) {
+  .timeline-section {
+    --timeline-card-w: 340px;
+  }
+
+  .timeline-item {
+    padding: 2.25rem 1.75rem;
+  }
+
+  .timeline-year {
+    font-size: 3.5rem;
+    top: -1.75rem;
+    right: -0.5rem;
+  }
+
+  .timeline-content h3 {
+    font-size: 1.35rem;
+    white-space: normal;
+  }
+}
+

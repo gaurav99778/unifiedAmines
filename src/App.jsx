@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from '@studio-freight/lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,6 +15,22 @@ import Products from './pages/Products';
 import Contact from './pages/Contact';
 
 gsap.registerPlugin(ScrollTrigger);
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }
+  }, [pathname, hash]);
+
+  return null;
+}
 
 function App() {
   const [isPreloading, setIsPreloading] = useState(() => !sessionStorage.getItem('hasPreloaded'));
@@ -87,6 +103,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       {isPreloading && <Preloader onComplete={handlePreloaderComplete} />}
 
       <CustomCursor />

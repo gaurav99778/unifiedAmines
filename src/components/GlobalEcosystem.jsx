@@ -10,18 +10,18 @@ gsap.registerPlugin(ScrollTrigger);
 const HUBS = [
   {
     id: 'europe',
-    city: 'Rotterdam',
-    x: 512.4,
-    y: 110.2,
-    path: 'M 703.3,212.6 C 635,135 570,95 512.4,110.2',
-    dur: '3.4s'
+    city: 'Moscow',
+    x: 604.5,
+    y: 100.8,
+    path: 'M 709,225 C 685,165 650,118 604.5,100.8',
+    dur: '3.2s'
   },
   {
     id: 'americas',
     city: 'Houston',
     x: 235.1,
     y: 186.8,
-    path: 'M 703.3,212.6 C 560,35 365,55 235.1,186.8',
+    path: 'M 709,225 C 560,35 365,55 235.1,186.8',
     dur: '4.6s'
   },
   {
@@ -29,7 +29,7 @@ const HUBS = [
     city: 'Dubai',
     x: 653.5,
     y: 202.6,
-    path: 'M 703.3,212.6 Q 678,192 653.5,202.6',
+    path: 'M 709,225 Q 680,198 653.5,202.6',
     dur: '2.0s'
   },
   {
@@ -37,7 +37,7 @@ const HUBS = [
     city: 'Singapore',
     x: 788.4,
     y: 285.1,
-    path: 'M 703.3,212.6 Q 755,242 788.4,285.1',
+    path: 'M 709,225 Q 755,248 788.4,285.1',
     dur: '2.7s'
   },
   {
@@ -45,7 +45,7 @@ const HUBS = [
     city: 'Tokyo',
     x: 888.0,
     y: 166.4,
-    path: 'M 703.3,212.6 Q 810,140 888.0,166.4',
+    path: 'M 709,225 Q 810,146 888.0,166.4',
     dur: '3.6s'
   },
   {
@@ -53,7 +53,7 @@ const HUBS = [
     city: 'Santos',
     x: 371.3,
     y: 372.6,
-    path: 'M 703.3,212.6 C 580,310 470,390 371.3,372.6',
+    path: 'M 709,225 C 580,315 470,390 371.3,372.6',
     dur: '4.8s'
   },
   {
@@ -61,7 +61,7 @@ const HUBS = [
     city: 'Durban',
     x: 586.2,
     y: 393.0,
-    path: 'M 703.3,212.6 Q 660,310 586.2,393.0',
+    path: 'M 709,225 Q 660,315 586.2,393.0',
     dur: '3.8s'
   }
 ];
@@ -212,25 +212,25 @@ export default function GlobalEcosystem() {
               {/* Planetary Graticule Lines */}
               <g className="graticules" stroke="rgba(255, 255, 255, 0.04)" strokeWidth="0.8" strokeDasharray="3 6">
                 <line x1="0" y1="125" x2="1000" y2="125" />
-                <line x1="0" y1="212" x2="1000" y2="212" stroke="rgba(255, 90, 0, 0.12)" />
+                <line x1="0" y1="225" x2="1000" y2="225" stroke="rgba(255, 90, 0, 0.12)" />
                 <line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(255, 255, 255, 0.08)" />
                 <line x1="0" y1="375" x2="1000" y2="375" />
                 <line x1="200" y1="0" x2="200" y2="500" />
                 <line x1="350" y1="0" x2="350" y2="500" />
                 <line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255, 255, 255, 0.08)" />
-                <line x1="703" y1="0" x2="703" y2="500" stroke="rgba(255, 90, 0, 0.12)" />
+                <line x1="709" y1="0" x2="709" y2="500" stroke="rgba(255, 90, 0, 0.12)" />
                 <line x1="850" y1="0" x2="850" y2="500" />
               </g>
 
               {/* HQ Ambient Light Circle */}
-              <circle cx="703.3" cy="212.6" r="160" fill="url(#hqAmbientGlow)" pointerEvents="none" />
+              <circle cx="709" cy="225" r="160" fill="url(#hqAmbientGlow)" pointerEvents="none" />
 
               {/* Vectorized World Continents */}
               <path 
                 d={WORLD_MAP_PATH} 
                 className="continent-silhouette"
-                fill="rgba(255, 255, 255, 0.035)"
-                stroke="rgba(255, 255, 255, 0.1)"
+                fill="rgba(255, 255, 255, 0.06)"
+                stroke="rgba(255, 255, 255, 0.18)"
                 strokeWidth="0.85"
                 strokeLinejoin="round"
               />
@@ -354,8 +354,8 @@ export default function GlobalEcosystem() {
                 ))}
               </g>
 
-              {/* PRIMARY SYNTHESIS HQ (Vadodara, India) */}
-              <g className="hq-group" transform="translate(703.3, 212.6)">
+              {/* PRIMARY SYNTHESIS HQ (Nardana, Maharashtra, India) */}
+              <g className="hq-group" transform="translate(709, 225)">
                 {/* Expanding Sonar Waves */}
                 <circle className="hq-sonar-1" r="28" fill="none" stroke="#FF5A00" strokeWidth="1" opacity="0.3" />
                 <circle className="hq-sonar-2" r="18" fill="none" stroke="#FF5A00" strokeWidth="1.2" opacity="0.5" />
@@ -390,7 +390,7 @@ export default function GlobalEcosystem() {
                     fontWeight="700" 
                     letterSpacing="1"
                   >
-                    ★ SYNTHESIS HQ // VADODARA
+                    ★ SYNTHESIS HQ // NARDANA
                   </text>
                   <text 
                     x="65" 
@@ -447,7 +447,7 @@ export default function GlobalEcosystem() {
             </div>
             <h4 className="card-title">Dedicated ISO Tank Fleets</h4>
             <p className="card-desc">
-              Berth clearance at Rotterdam, Houston, Singapore, and Jebel Ali with dedicated bulk liquid containers.
+              Berth clearance at Moscow, Houston, Singapore, and Jebel Ali with dedicated bulk liquid containers.
             </p>
             <div className="card-footer">
               <span className="compliance-tag">Multimodal Logistics</span>

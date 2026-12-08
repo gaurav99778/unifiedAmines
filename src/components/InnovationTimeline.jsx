@@ -151,7 +151,7 @@ export default function InnovationTimeline() {
   }, []);
 
   return (
-    <section className="timeline-section" ref={containerRef}>
+    <section className="timeline-section" id="timeline" ref={containerRef}>
       {/* Reusing the premium background from the Our Story / Philosophy section */}
       <div className="philosophy-bg-canvas">
         <div className="philosophy-ambient-glow"></div>

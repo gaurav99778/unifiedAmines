@@ -98,13 +98,13 @@
 }
 
 .up-word {
-  font-size: clamp(3rem, 6.5vw, 6.5rem); /* ~6.3rem - 6.6rem on desktop */
+  font-size: clamp(3rem, 6.2vw, 5.6rem);
   font-weight: 800;
   color: white;
   margin: 0;
-  line-height: 1.22; /* Increased by ~13% for more breathing room */
+  line-height: 1.15;
   text-align: center;
-  letter-spacing: 0.03em; /* Wider spacing for an elegant, tech aesthetic */
+  letter-spacing: 0.02em;
   position: relative;
   z-index: 2;
   width: 100%;
@@ -112,7 +112,7 @@
 }
 
 .up-word-final {
-  font-size: clamp(2.4rem, 5.2vw, 5.2rem); /* Reduced by ~20% */
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
 }
 
 .up-word-line {
@@ -159,15 +159,14 @@
 }
 
 .up-sentence {
-  font-size: 1.6rem; /* Increased by ~14% */
+  font-size: clamp(1.2rem, 1.6vw, 1.45rem);
   font-weight: 300;
-  color: rgba(255, 255, 255, 0.85); /* Slightly brighter for readability */
-  letter-spacing: 0.05em;
-  margin-bottom: 0; /* Reduced to pull signature naturally beneath the quote */
-  /* Will be translated by GSAP */
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.03em;
+  margin-bottom: 0;
   transform: translateY(20px);
-  max-width: 900px;
-  line-height: 1.65; /* Increased for better breathing room */
+  max-width: 850px;
+  line-height: 1.65;
 }
 
 .up-signature-block {

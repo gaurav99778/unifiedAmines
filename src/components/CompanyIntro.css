@@ -1,7 +1,7 @@
 .intro-section {
   position: relative;
   overflow: hidden;
-  padding: clamp(5rem, 10vw, 9rem) 0 clamp(4rem, 8vw, 7rem) 0;
+  padding: clamp(5rem, 10vw, 9rem) 0 clamp(2rem, 4vw, 3.5rem) 0;
   background-color: var(--bg-deep-space, #030303);
   z-index: 2;
 }

@@ -41,7 +41,7 @@ export default function IndustriesWeServe() {
 
   return (
     <section className="section industries-section" ref={sectionRef}>
-      <div className="container">
+      <div className="container industries-container">
         <h2 className="section-title text-center">
           Powering <span className="text-gradient">Every</span> Industry
         </h2>

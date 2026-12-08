@@ -71,16 +71,16 @@ export default function CompanyPhilosophy() {
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 769px)", () => {
-        // Desktop Pinned Horizontal Scroll
+        // Desktop Pinned Horizontal Scroll - starts earlier at top 15%
         gsap.to(track, {
           x: () => -getScrollAmount(),
           ease: 'none',
           scrollTrigger: {
             trigger: section,
-            start: 'top top',
+            start: 'top 15%', // Starts much earlier (15% from top of viewport, just below floating navbar)
             end: () => `+=${getScrollAmount()}`, // Exact distance so unpinning connects seamlessly with next section
             pin: true,
-            scrub: 0.5, // Fluid, snappy responsiveness with Lenis
+            scrub: 0.3, // Snappy, immediate responsiveness with Lenis
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -109,7 +109,7 @@ export default function CompanyPhilosophy() {
                 ease: 'none',
                 scrollTrigger: {
                   trigger: section,
-                  start: 'top top',
+                  start: 'top 15%', // Matches main scrollTrigger start
                   end: () => `+=${getScrollAmount()}`,
                   scrub: true
                 }

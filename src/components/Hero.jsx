@@ -52,8 +52,8 @@ export default function Hero({ isPreloading }) {
       {/* Foreground Hero Content (Centered) */}
       <div className="hero-wrapper">
         <div className="hero-content" ref={textRef}>
-          
-          <div className="" style={{ opacity: 0 }}>  
+
+          <div className="" style={{ opacity: 0 }}>
           </div>
 
           <h1 className="hero-title" style={{ opacity: 0 }}>
@@ -63,6 +63,7 @@ export default function Hero({ isPreloading }) {
           <p className="hero-subtitle" style={{ opacity: 0 }}>
             Precision amine formulations and advanced surfactant technology,
             manufactured for global enterprise industries with zero-impurity standards.
+
           </p>
 
           <div className="hero-actions" style={{ opacity: 0 }}>

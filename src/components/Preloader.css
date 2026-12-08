@@ -4,8 +4,10 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
   background-color: #000000;
   z-index: 99999;
   display: flex;
@@ -102,4 +104,45 @@
   overflow: hidden;
   will-change: width, height, border-radius, opacity;
 }
+
+.brand-word {
+  display: inline-block;
+}
+
+.brand-word-space {
+  display: inline;
+}
+
+/* Mobile Responsive: Stack "Unified" and "Amines" onto separate lines */
+@media (max-width: 768px) {
+  .greeting-text {
+    font-size: clamp(2.8rem, 11vw, 5.5rem);
+  }
+
+  .unified-amines-text {
+    font-size: clamp(2.6rem, 11vw, 4.2rem);
+    white-space: normal;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    letter-spacing: 0.16em;
+    padding-left: 0.16em; /* optical balance for letter-spacing */
+    text-align: center;
+    width: 100%;
+    gap: 0.2rem;
+  }
+
+  .brand-word {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .brand-word-space {
+    display: none;
+  }
+}
+
 

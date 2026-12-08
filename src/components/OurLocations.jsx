@@ -95,7 +95,7 @@ export default function OurLocations() {
   ];
 
   return (
-    <section className="section our-locations-section" ref={sectionRef}>
+    <section className="section our-locations-section" id="locations" ref={sectionRef}>
       <div className="container" style={{ maxWidth: '1200px' }}>
 
         <div className="locations-header text-center">

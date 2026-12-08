@@ -15,8 +15,8 @@ export default function Home({ isPreloading }) {
       <CompanyIntro />
       <CompanyPhilosophy />
       <PoweringIndustries />
-      <ClientTrust />
       <GlobalEcosystem />
+      <ClientTrust />
     </div>
   );
 }

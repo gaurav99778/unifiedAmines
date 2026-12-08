@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { productCategories } from '../data/products';
@@ -17,14 +18,69 @@ const categoryIcons = {
   'specialty': Sparkles
 };
 
+const getDeviceBatchSize = () => {
+  if (typeof window === 'undefined') return 8;
+  const width = window.innerWidth;
+  if (width <= 768) {
+    return 4; // Phone: 4 cards visible initially
+  } else if (width <= 1024) {
+    return 6; // iPad / Tablet: 2 rows x 3 columns = 6 cards
+  } else {
+    return 8; // Desktop / Laptop: 2 rows x 4 columns = 8 cards
+  }
+};
+
 export default function ProductUniverse() {
+  const location = useLocation();
   const [activeCategory, setActiveCategory] = useState(productCategories[0]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(8);
+  const [batchSize, setBatchSize] = useState(getDeviceBatchSize);
+  const [visibleCount, setVisibleCount] = useState(getDeviceBatchSize);
+  const [hasLoadedMore, setHasLoadedMore] = useState(false);
   
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
+
+  // Synchronize category with URL search parameters (e.g. from footer links)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const catId = params.get('category');
+    if (catId) {
+      const match = productCategories.find(c => c.id === catId);
+      if (match) {
+        setActiveCategory(match);
+        setSearchQuery('');
+      }
+    }
+    if (location.hash === '#product-universe' || catId) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById('product-universe');
+        if (el) {
+          if (window.lenis) {
+            window.lenis.scrollTo(el, { offset: -70, duration: 1 });
+          } else {
+            el.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [location.search, location.hash]);
+
+  // Keep device batch size reactive to window resize
+  useEffect(() => {
+    const handleResize = () => {
+      const currentBatch = getDeviceBatchSize();
+      setBatchSize(currentBatch);
+      if (!hasLoadedMore) {
+        setVisibleCount(currentBatch);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [hasLoadedMore]);
 
   // Flatten all products for global search
   const allProducts = useMemo(() => {
@@ -60,8 +116,16 @@ export default function ProductUniverse() {
 
   // Reset visible count when active category or search changes
   useEffect(() => {
-    setVisibleCount(8);
+    const initialBatch = getDeviceBatchSize();
+    setVisibleCount(initialBatch);
+    setBatchSize(initialBatch);
+    setHasLoadedMore(false);
   }, [activeCategory, searchQuery]);
+
+  const handleLoadMore = () => {
+    setHasLoadedMore(true);
+    setVisibleCount(prev => prev + batchSize);
+  };
 
   // Handle smooth 20px slide fade for cards on category/search update
   useEffect(() => {
@@ -75,7 +139,7 @@ export default function ProductUniverse() {
   }, [activeCategory, searchQuery, visibleCount]);
 
   return (
-    <section className="section universe-section" ref={sectionRef}>
+    <section className="section universe-section" id="product-universe" ref={sectionRef}>
       <div className="container universe-container">
         
         {/* Centered Header */}
@@ -155,22 +219,63 @@ export default function ProductUniverse() {
                   onClick={() => setSelectedProduct(product)}
                 >
                   <div className="product-card-spotlight"></div>
-                  <div className="product-icon-wrapper">
-                    <ProductIcon size={24} strokeWidth={1.5} />
+                  
+                  {/* Card Header: Icon & Purity Pill */}
+                  <div className="product-card-header">
+                    <div className="product-icon-wrapper">
+                      <ProductIcon size={22} strokeWidth={1.6} />
+                    </div>
+                    <div className="product-purity-pill">
+                      <span className="purity-tag">PURITY</span>
+                      <span>{product.purity || '≥ 99.5%'}</span>
+                    </div>
                   </div>
-                  <div className="product-info">
-                    <div className="product-name">{product.name}</div>
-                    <p className="product-desc">
-                      High-purity technical grade
-                    </p>
-                    {isSearching && (
-                      <div className="product-category-tag">
-                        {product.categoryName}
+
+                  {/* Card Body: Name, Full Chemical Name, Form & Feature Chips */}
+                  <div className="product-card-body">
+                    <div className="product-name-row">
+                      <h3 className="product-name">{product.name}</h3>
+                    </div>
+                    
+                    {product.fullName && product.fullName !== product.name ? (
+                      <div className="product-fullname" title={product.fullName}>
+                        {product.fullName}
+                      </div>
+                    ) : (
+                      <div className="product-fullname">
+                        {product.categoryName || activeCategory.name} Formulation
                       </div>
                     )}
+
+                    {/* Form / Physical Appearance Meta */}
+                    <div className="product-meta-row">
+                      <span className="product-meta-item">
+                        <span className="meta-dot"></span>
+                        {product.appearance ? product.appearance.split(',')[0].slice(0, 32) : 'Technical Grade Material'}
+                      </span>
+                    </div>
+
+                    {/* Feature Chips */}
+                    <div className="product-chips-row">
+                      {(product.benefits && product.benefits.length > 0 
+                        ? product.benefits.slice(0, 2) 
+                        : ['Technical Grade', 'High Purity']
+                      ).map((benefit, bIdx) => (
+                        <span key={bIdx} className="product-chip">
+                          {benefit}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <div className="product-arrow">
-                    <ArrowRight size={24} strokeWidth={1.5} />
+
+                  {/* Card Footer: Category / Specifications & Arrow Button */}
+                  <div className="product-card-footer">
+                    <span className="product-footer-label">
+                      {isSearching ? product.categoryName : 'View Specifications'}
+                    </span>
+                    <div className="product-arrow-btn">
+                      <ArrowRight size={15} strokeWidth={2} />
+                    </div>
                   </div>
                 </div>
               );
@@ -192,7 +297,7 @@ export default function ProductUniverse() {
           <div className="load-more-container">
             <button 
               className="load-more-btn interactive"
-              onClick={() => setVisibleCount(prev => prev + 8)}
+              onClick={handleLoadMore}
             >
               Load More Products
             </button>

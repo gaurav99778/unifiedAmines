@@ -2,7 +2,7 @@ import React from 'react';
 import TypographyHero from '../components/TypographyHero';
 import CompanyStory from '../components/CompanyStory';
 import InnovationTimeline from '../components/InnovationTimeline';
-import UnifiedPrinciple from '../components/UnifiedPrinciple';
+import CeoMessage from '../components/CeoMessage';
 import './PageHeader.css';
 
 export default function About() {
@@ -11,7 +11,7 @@ export default function About() {
       <TypographyHero />
       <CompanyStory />
       <InnovationTimeline />
-      <UnifiedPrinciple />
+      <CeoMessage />
     </div>
   );
 }
