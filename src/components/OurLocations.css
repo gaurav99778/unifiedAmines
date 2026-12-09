@@ -111,6 +111,7 @@
   font-size: 1.05rem;
   line-height: 1.6;
   margin: 0;
+  white-space: pre-line;
 }
 
 .card-right {

@@ -83,14 +83,18 @@ export default function OurLocations() {
     {
       label: 'CORPORATE OFFICE',
       title: 'Vadodara, Gujarat',
-      address: '-',
-      mapLink: 'https://maps.google.com/?q=Vadodara,+Gujarat',
+      address:
+        '73 East Avenue B1 3rd Floor\n314 To 317, Bhailal Amin Marg, Sarabhai Campus,\nNear Genda Circle, Vadodara, Gujarat 390017, India',
+      mapLink:
+        'https://maps.google.com/?q=73+East+Avenue+B1,+Bhailal+Amin+Marg,+Sarabhai+Campus,+Near+Genda+Circle,+Vadodara,+Gujarat+390017,+India',
     },
     {
       label: 'MANUFACTURING FACILITY',
       title: 'Nardana, Maharashtra',
-      address: '-',
-      mapLink: 'https://maps.google.com/?q=Nardana,+Maharashtra',
+      address:
+        'Plot No. T-131, Nardana Industrial Area Phase II, Babhale, Nardana, Dhule, Maharashtra (425404), India',
+      mapLink:
+        'https://maps.google.com/?q=Plot+No.+T-131,+Nardana+Industrial+Area+Phase+II,+Babhale,+Nardana,+Dhule,+Maharashtra+425404',
     }
   ];
 

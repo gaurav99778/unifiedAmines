@@ -20,7 +20,7 @@ export default function CompanyPhilosophy() {
       desc: 'Continuous pursuit of breakthrough molecular architectures, proprietary amine synthesis, and next-generation chemical engineering.',
       meta: 'Proprietary Formulation Lab',
       icon: Flame,
-      image: '/images/industrial_innovation_v2.png',
+      image: '/images/industrial_innovation_v2.webp',
       accent: 'orange'
     },
     { 
@@ -30,7 +30,7 @@ export default function CompanyPhilosophy() {
       desc: 'Exacting standards in every synthesized compound with comprehensive analytical chromatography and zero-tolerance impurity thresholds.',
       meta: '99.98% High Purity Certified',
       icon: Activity,
-      image: '/images/industrial_precision_v2.png',
+      image: '/images/industrial_precision_v2.webp',
       accent: 'blue'
     },
     { 
@@ -40,7 +40,7 @@ export default function CompanyPhilosophy() {
       desc: 'Unwavering batch consistency, massive synthesis capacity, and resilient multi-modal logistics across 40+ global destinations.',
       meta: 'Tier-1 Enterprise Distribution',
       icon: ShieldCheck,
-      image: '/images/industrial_reliability_v2.png',
+      image: '/images/industrial_reliability_v2.webp',
       accent: 'gold'
     },
     { 
@@ -50,7 +50,7 @@ export default function CompanyPhilosophy() {
       desc: 'Pioneering eco-friendly catalytic synthesis, bio-based derivatives, and reduced carbon impact for sustainable global manufacturing.',
       meta: 'REACH & Eco-Compliant',
       icon: Leaf,
-      image: '/images/industrial_sustainability_v2.png',
+      image: '/images/industrial_sustainability_v2.webp',
       accent: 'green'
     },
   ];
@@ -217,10 +217,15 @@ export default function CompanyPhilosophy() {
                 {/* Background Image Container with Soft Gradient Fade */}
                 <div className="philosophy-image-container">
                   <div className="industrial-image-wrapper">
-                    <div 
-                      className="industrial-image" 
-                      style={{ backgroundImage: `url(${item.image})` }}
-                    ></div>
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="industrial-image"
+                      width="850"
+                      height="850"
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <div className="industrial-gradient-overlay"></div>
                   </div>
                 </div>

@@ -6,10 +6,8 @@ import './PageHeader.css';
 export default function Contact() {
   return (
     <div className="page-wrapper">
-      <div className="pt-32">
-        <ContactExperience />
-        <OurLocations />
-      </div>
+      <ContactExperience />
+      <OurLocations />
     </div>
   );
 }

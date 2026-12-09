@@ -102,9 +102,9 @@ export default function Preloader({ onComplete }) {
 
     // 4. Final Brand Reveal: "Unified Amines"
     tl.fromTo(finalWrapperRef.current,
-      { opacity: 0, filter: 'blur(16px)', scale: 0.96 },
-      { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 0.28, ease: 'power3.out' },
-      "-=0.08" 
+      { opacity: 0, scale: 0.94 },
+      { opacity: 1, scale: 1, duration: 0.28, ease: 'power3.out' },
+      "-=0.08"
     );
 
     const initialSpacing = isMobile ? '0.28em' : '0.4em';
@@ -117,11 +117,11 @@ export default function Preloader({ onComplete }) {
     );
 
     tl.to(finalWrapperRef.current, {
-      scale: 100,
+      scale: 16,
       opacity: 0,
-      duration: 0.6,
+      duration: 0.55,
       ease: 'expo.inOut',
-      delay: 0.1
+      delay: 0.08
     });
 
     tl.to(containerRef.current, {

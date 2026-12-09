@@ -2,8 +2,18 @@
   background: var(--bg-deep-space);
   position: relative;
   overflow: hidden;
-  padding-top: clamp(1rem, 2.5vw, 2rem);
-  padding-bottom: clamp(3rem, 6vw, 6rem);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: clamp(9.5rem, 14vw, 13.5rem);
+  padding-bottom: clamp(4.5rem, 8vw, 7.5rem);
+}
+
+.contact-section .container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .contact-grid {
@@ -14,6 +24,13 @@
 }
 
 @media (max-width: 992px) {
+  .contact-section {
+    min-height: auto;
+    display: block;
+    padding-top: clamp(8.5rem, 14vw, 11rem);
+    padding-bottom: clamp(4rem, 7vw, 5.5rem);
+  }
+
   .contact-grid {
     grid-template-columns: 1fr;
     gap: 3rem;
@@ -24,12 +41,6 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-}
-
-@media (min-width: 1280px) {
-  .contact-info {
-    padding-left: 1.5rem;
-  }
 }
 
 .contact-info .section-title {

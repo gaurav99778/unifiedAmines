@@ -213,7 +213,7 @@ export default function HeroMolecule3D() {
       powerPreference: 'high-performance'
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
 
@@ -252,20 +252,19 @@ export default function HeroMolecule3D() {
 
     // --- ATOM MESHES WITH FROSTED GLASS & INNER GLOWING CORE ---
     const atomMeshes = [];
-    const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
-    const innerGeo = new THREE.SphereGeometry(1, 20, 20);
+    const sphereGeo = new THREE.SphereGeometry(1, 24, 24);
+    const innerGeo = new THREE.SphereGeometry(1, 16, 16);
 
     ATOM_DEFINITIONS.forEach((def, index) => {
-      // Outer Frosted Glass Shell
+      // Glossy Frosted Shell (avoids expensive multi-pass WebGL transmission render target per frame)
       const glassMaterial = new THREE.MeshPhysicalMaterial({
         color: def.color,
         emissive: def.emissive,
         emissiveIntensity: def.emissiveIntensity * 0.45,
         metalness: 0.15,
-        roughness: 0.12,
-        transmission: 0.45,
-        thickness: 0.9,
-        ior: 1.45,
+        roughness: 0.14,
+        transparent: true,
+        opacity: 0.88,
         clearcoat: 1.0,
         clearcoatRoughness: 0.08,
         reflectivity: 0.95
@@ -297,8 +296,11 @@ export default function HeroMolecule3D() {
       atomMeshes.push(outerMesh);
     });
 
-    // --- SLEEK COVALENT CHEMICAL BONDS (CYLINDERS) ---
+    // --- SLEEK COVALENT CHEMICAL BONDS (SHARED UNIT CYLINDER & PULSE ASSETS) ---
     const bondMeshes = [];
+    const pulseMeshes = [];
+    const unitCylinderGeo = new THREE.CylinderGeometry(0.048, 0.048, 1, 10);
+    const pulseGeo = new THREE.SphereGeometry(0.12, 8, 8);
     const bondMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x64748b,
       emissive: 0x0f172a,
@@ -309,21 +311,26 @@ export default function HeroMolecule3D() {
       transparent: true,
       opacity: 0.8
     });
+    const pulseMat = new THREE.MeshBasicMaterial({
+      color: 0xff9900,
+      transparent: true,
+      opacity: 0.95
+    });
+    const upAxis = new THREE.Vector3(0, 1, 0);
 
     BOND_PAIRS.forEach(([fromIdx, toIdx]) => {
       const fromPos = new THREE.Vector3(...ATOM_DEFINITIONS[fromIdx].pos);
       const toPos = new THREE.Vector3(...ATOM_DEFINITIONS[toIdx].pos);
       const distance = fromPos.distanceTo(toPos);
 
-      const cylinderGeo = new THREE.CylinderGeometry(0.048, 0.048, distance, 14);
-      const cylinder = new THREE.Mesh(cylinderGeo, bondMaterial.clone());
+      const cylinder = new THREE.Mesh(unitCylinderGeo, bondMaterial);
+      cylinder.scale.y = distance;
 
       const midPoint = new THREE.Vector3().addVectors(fromPos, toPos).multiplyScalar(0.5);
       cylinder.position.copy(midPoint);
 
       const direction = new THREE.Vector3().subVectors(toPos, fromPos).normalize();
-      const orientation = new THREE.Quaternion();
-      orientation.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+      const orientation = new THREE.Quaternion().setFromUnitVectors(upAxis, direction);
       cylinder.setRotationFromQuaternion(orientation);
 
       cylinder.userData = { fromIdx, toIdx, originalDistance: distance, baseEmissive: 0.3 };
@@ -331,12 +338,6 @@ export default function HeroMolecule3D() {
       bondMeshes.push(cylinder);
 
       // Glowing Energy Pulse Bead
-      const pulseGeo = new THREE.SphereGeometry(0.12, 10, 10);
-      const pulseMat = new THREE.MeshBasicMaterial({
-        color: 0xff9900,
-        transparent: true,
-        opacity: 0.95
-      });
       const pulseMesh = new THREE.Mesh(pulseGeo, pulseMat);
       pulseMesh.userData = {
         fromPos,
@@ -345,14 +346,16 @@ export default function HeroMolecule3D() {
         speed: 0.006 + Math.random() * 0.006
       };
       moleculeGroup.add(pulseMesh);
+      pulseMeshes.push(pulseMesh);
     });
 
     // --- EXPANSIVE ORBITAL RINGS WRAPPING THE VIEWPORT ---
     const ringGroup = new THREE.Group();
     moleculeGroup.add(ringGroup);
+    const ringDisposables = [];
 
     const createOrbitalRing = (radius, tiltX, tiltY, colorHex) => {
-      const ringGeo = new THREE.TorusGeometry(radius, 0.018, 14, 140);
+      const ringGeo = new THREE.TorusGeometry(radius, 0.018, 10, 96);
       const ringMat = new THREE.MeshBasicMaterial({
         color: colorHex,
         transparent: true,
@@ -362,6 +365,7 @@ export default function HeroMolecule3D() {
       ringMesh.rotation.x = tiltX;
       ringMesh.rotation.y = tiltY;
       ringGroup.add(ringMesh);
+      ringDisposables.push(ringGeo, ringMat);
       return ringMesh;
     };
 
@@ -379,6 +383,9 @@ export default function HeroMolecule3D() {
     let prevMouseY = 0;
     let mouseNDC = new THREE.Vector2(-999, -999);
     const raycaster = new THREE.Raycaster();
+    const tempScaleVec = new THREE.Vector3();
+    const tempWorldPos = new THREE.Vector3();
+    let pointerActive = false;
 
     let clock = new THREE.Clock();
 
@@ -387,6 +394,7 @@ export default function HeroMolecule3D() {
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
+      pointerActive = x >= 0 && x <= rect.width && y >= 0 && y <= rect.height;
       mouseNDC.x = (x / rect.width) * 2 - 1;
       mouseNDC.y = -(y / rect.height) * 2 + 1;
 
@@ -421,18 +429,16 @@ export default function HeroMolecule3D() {
         { intensity: 7.5, distance: 30 },
         { intensity: 4.0, distance: 22, duration: 1.0, ease: 'power2.out' }
       );
-      bondMeshes.forEach((mesh) => {
-        gsap.fromTo(
-          mesh.material,
-          { emissiveIntensity: 1.2 },
-          { emissiveIntensity: 0.3, duration: 0.8, ease: 'power2.out' }
-        );
-      });
+      gsap.fromTo(
+        bondMaterial,
+        { emissiveIntensity: 1.2 },
+        { emissiveIntensity: 0.3, duration: 0.8, ease: 'power2.out' }
+      );
     };
 
-    window.addEventListener('mousemove', onMouseMove);
-    canvas.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    canvas.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('mouseup', onMouseUp, { passive: true });
     canvas.addEventListener('click', onCanvasClick);
 
     // --- SCROLLTRIGGER 3D MORPHING ---
@@ -464,12 +470,13 @@ export default function HeroMolecule3D() {
       0
     );
 
-    // --- ANIMATION RENDER LOOP WITH VIEWPORT VISIBILITY PAUSING ---
+    // --- ANIMATION RENDER LOOP WITH VIEWPORT & TAB VISIBILITY PAUSING ---
     let animationFrameId = null;
     let isHeroVisible = true;
+    let isPageVisible = !document.hidden;
 
     const animate = () => {
-      if (!isHeroVisible) {
+      if (!isHeroVisible || !isPageVisible) {
         animationFrameId = null;
         return;
       }
@@ -489,44 +496,51 @@ export default function HeroMolecule3D() {
       ring2.rotation.z = -elapsedTime * 0.2;
       ring3.rotation.z = elapsedTime * 0.15;
 
-      // Animate energy pulse beads along bonds
-      moleculeGroup.children.forEach((child) => {
-        if (child.userData && child.userData.speed) {
-          child.userData.progress += child.userData.speed;
-          if (child.userData.progress > 1) child.userData.progress = 0;
-          child.position.lerpVectors(
-            child.userData.fromPos,
-            child.userData.toPos,
-            child.userData.progress
-          );
+      // Animate energy pulse beads along bonds (direct array iteration, zero type checks)
+      for (let i = 0; i < pulseMeshes.length; i++) {
+        const pulse = pulseMeshes[i];
+        pulse.userData.progress += pulse.userData.speed;
+        if (pulse.userData.progress > 1) pulse.userData.progress = 0;
+        pulse.position.lerpVectors(
+          pulse.userData.fromPos,
+          pulse.userData.toPos,
+          pulse.userData.progress
+        );
+      }
+
+      // Raycasting for atom hover (only when pointer is active over hero)
+      let hit = null;
+      if (pointerActive && !isDragging) {
+        raycaster.setFromCamera(mouseNDC, camera);
+        const intersects = raycaster.intersectObjects(atomMeshes, false);
+        if (intersects.length > 0) {
+          hit = intersects[0].object;
         }
-      });
+      }
 
-      // Raycasting for atom hover
-      raycaster.setFromCamera(mouseNDC, camera);
-      const intersects = raycaster.intersectObjects(atomMeshes, false);
-
-      if (intersects.length > 0) {
-        const hit = intersects[0].object;
+      if (hit) {
         canvas.style.cursor = 'pointer';
 
-        atomMeshes.forEach((mesh) => {
+        for (let i = 0; i < atomMeshes.length; i++) {
+          const mesh = atomMeshes[i];
           if (mesh === hit) {
-            mesh.scale.lerp(new THREE.Vector3().setScalar(mesh.userData.baseScale * 1.25), 0.15);
+            tempScaleVec.setScalar(mesh.userData.baseScale * 1.25);
+            mesh.scale.lerp(tempScaleVec, 0.15);
             mesh.material.emissiveIntensity = THREE.MathUtils.lerp(
               mesh.material.emissiveIntensity,
               mesh.userData.baseEmissive * 2.5,
               0.15
             );
           } else {
-            mesh.scale.lerp(new THREE.Vector3().setScalar(mesh.userData.baseScale), 0.1);
+            tempScaleVec.setScalar(mesh.userData.baseScale);
+            mesh.scale.lerp(tempScaleVec, 0.1);
             mesh.material.emissiveIntensity = THREE.MathUtils.lerp(
               mesh.material.emissiveIntensity,
               mesh.userData.baseEmissive,
               0.1
             );
           }
-        });
+        }
 
         // Guard React setState - only fire when active atom ID actually changes
         if (activeAtomIdRef.current !== hit.userData.id) {
@@ -535,35 +549,42 @@ export default function HeroMolecule3D() {
         }
 
         if (tooltipRef.current) {
-          const worldPos = new THREE.Vector3();
-          hit.getWorldPosition(worldPos);
-          worldPos.project(camera);
+          hit.getWorldPosition(tempWorldPos);
+          tempWorldPos.project(camera);
 
           const halfWidth = width / 2;
           const halfHeight = height / 2;
-          const screenX = worldPos.x * halfWidth + halfWidth;
-          const screenY = -(worldPos.y * halfHeight) + halfHeight;
+          const screenX = tempWorldPos.x * halfWidth + halfWidth;
+          const screenY = -(tempWorldPos.y * halfHeight) + halfHeight;
 
           tooltipRef.current.style.transform = `translate3d(${screenX}px, ${screenY - 18}px, 0)`;
           tooltipRef.current.style.opacity = '1';
         }
       } else {
-        canvas.style.cursor = isDragging ? 'grabbing' : 'default';
-        atomMeshes.forEach((mesh) => {
-          mesh.scale.lerp(new THREE.Vector3().setScalar(mesh.userData.baseScale), 0.08);
-          mesh.material.emissiveIntensity = THREE.MathUtils.lerp(
-            mesh.material.emissiveIntensity,
-            mesh.userData.baseEmissive,
-            0.08
-          );
-        });
+        if (canvas.style.cursor !== (isDragging ? 'grabbing' : 'default')) {
+          canvas.style.cursor = isDragging ? 'grabbing' : 'default';
+        }
+        for (let i = 0; i < atomMeshes.length; i++) {
+          const mesh = atomMeshes[i];
+          if (Math.abs(mesh.scale.x - mesh.userData.baseScale) > 0.002) {
+            tempScaleVec.setScalar(mesh.userData.baseScale);
+            mesh.scale.lerp(tempScaleVec, 0.08);
+          }
+          if (Math.abs(mesh.material.emissiveIntensity - mesh.userData.baseEmissive) > 0.005) {
+            mesh.material.emissiveIntensity = THREE.MathUtils.lerp(
+              mesh.material.emissiveIntensity,
+              mesh.userData.baseEmissive,
+              0.08
+            );
+          }
+        }
 
         if (activeAtomIdRef.current !== null) {
           activeAtomIdRef.current = null;
           setActiveAtom(null);
         }
 
-        if (tooltipRef.current) {
+        if (tooltipRef.current && tooltipRef.current.style.opacity !== '0') {
           tooltipRef.current.style.opacity = '0';
         }
       }
@@ -571,10 +592,18 @@ export default function HeroMolecule3D() {
       renderer.render(scene, camera);
     };
 
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible && isHeroVisible && !animationFrameId) {
+        animate();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     // Pause 3D render loop when user scrolls away from Hero section
     const heroObserver = new IntersectionObserver(([entry]) => {
       isHeroVisible = entry.isIntersecting;
-      if (isHeroVisible && !animationFrameId) {
+      if (isHeroVisible && isPageVisible && !animationFrameId) {
         animate();
       }
     }, { threshold: 0.02 });
@@ -597,6 +626,7 @@ export default function HeroMolecule3D() {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       heroObserver.disconnect();
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
@@ -612,10 +642,14 @@ export default function HeroMolecule3D() {
 
       sphereGeo.dispose();
       innerGeo.dispose();
+      unitCylinderGeo.dispose();
+      pulseGeo.dispose();
       bondMaterial.dispose();
+      pulseMat.dispose();
+      ringDisposables.forEach((d) => d.dispose());
       atomMeshes.forEach((m) => {
-        m.geometry.dispose();
         m.material.dispose();
+        if (m.userData.innerMesh) m.userData.innerMesh.material.dispose();
       });
       renderer.dispose();
     };

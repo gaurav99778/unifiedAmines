@@ -19,20 +19,16 @@
 
 .ft-glow-blue {
   position: absolute;
-  top: -10%; left: -10%;
-  width: 50vw; height: 50vw;
-  background: radial-gradient(circle, rgba(10,58,138,0.15) 0%, rgba(10,58,138,0) 70%);
-  filter: blur(80px);
-  animation: float-glow 20s ease-in-out infinite alternate;
+  top: -15%; left: -15%;
+  width: 60vw; height: 60vw;
+  background: radial-gradient(circle, rgba(10,58,138,0.16) 0%, rgba(10,58,138,0.04) 45%, transparent 72%);
 }
 
 .ft-glow-orange {
   position: absolute;
-  bottom: -10%; right: -10%;
-  width: 40vw; height: 40vw;
-  background: radial-gradient(circle, rgba(255,90,0,0.06) 0%, rgba(255,90,0,0) 70%);
-  filter: blur(80px);
-  animation: float-glow 25s ease-in-out infinite alternate-reverse;
+  bottom: -15%; right: -15%;
+  width: 50vw; height: 50vw;
+  background: radial-gradient(circle, rgba(255,90,0,0.08) 0%, rgba(255,90,0,0.02) 45%, transparent 72%);
 }
 
 .ft-blueprint-overlay {

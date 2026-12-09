@@ -124,7 +124,24 @@ export default function GlobalEcosystem() {
 
     }, sectionRef);
 
-    return () => ctx.revert();
+    // Pause SVG SMIL animations when offscreen so they consume 0% CPU/GPU elsewhere on the page
+    const svgEl = mapSvgRef.current;
+    let mapObserver = null;
+    if (svgEl && typeof svgEl.pauseAnimations === 'function') {
+      mapObserver = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          svgEl.unpauseAnimations();
+        } else {
+          svgEl.pauseAnimations();
+        }
+      }, { threshold: 0.02 });
+      mapObserver.observe(svgEl);
+    }
+
+    return () => {
+      if (mapObserver) mapObserver.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   return (
@@ -183,23 +200,6 @@ export default function GlobalEcosystem() {
                   <stop offset="100%" stopColor="#FF5A00" stopOpacity="0" />
                 </radialGradient>
 
-                {/* Glow Filters */}
-                <filter id="glowOrange" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-
-                <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="3" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-
                 {/* Dot Matrix Pattern for Futuristic Map Grid */}
                 <pattern id="matrixDots" width="16" height="16" patternUnits="userSpaceOnUse">
                   <circle cx="2" cy="2" r="0.8" fill="rgba(255,255,255,0.06)" />
@@ -255,8 +255,7 @@ export default function GlobalEcosystem() {
                       className="route-glow-path"
                       fill="none" 
                       stroke={hub.id === 'americas' || hub.id === 'europe' ? 'url(#routeCyan)' : 'url(#routeOrange)'} 
-                      strokeWidth="2.0" 
-                      filter="url(#glowOrange)"
+                      strokeWidth="2.2" 
                     />
 
                     {/* Animated Photon / Vessel Packet */}
@@ -323,7 +322,6 @@ export default function GlobalEcosystem() {
                     <circle 
                       r="2.5" 
                       fill="#FFFFFF" 
-                      filter="url(#glowCyan)"
                     />
 
                     {/* Hub City Badge / Label */}
@@ -364,7 +362,7 @@ export default function GlobalEcosystem() {
                 <circle r="11" fill="none" stroke="#FF8340" strokeWidth="1" strokeDasharray="2 3" />
                 
                 {/* Core Nucleus */}
-                <circle r="6.5" fill="#FF5A00" filter="url(#glowOrange)" />
+                <circle r="6.5" fill="#FF5A00" />
                 <circle r="3" fill="#FFFFFF" />
 
                 {/* HQ Label */}
@@ -378,7 +376,6 @@ export default function GlobalEcosystem() {
                     fill="rgba(15, 8, 4, 0.9)" 
                     stroke="rgba(255, 90, 0, 0.6)" 
                     strokeWidth="1" 
-                    filter="drop-shadow(0 4px 12px rgba(255, 90, 0, 0.25))"
                   />
                   <text 
                     x="65" 

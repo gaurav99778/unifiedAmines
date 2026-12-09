@@ -17,18 +17,18 @@ export default function CompanyStory() {
     let ctx = gsap.context(() => {
       const wordElements = gsap.utils.toArray('.split-word');
       
-      // Set initial states via GSAP (so it resets properly on revert)
-      gsap.set(wordElements, { 
-        color: '#4d4d4d', 
-        y: 3,
-        filter: 'blur(2px)'
+      // Set initial states via GSAP (GPU-composited transform + opacity + color only, no blur)
+      gsap.set(wordElements, {
+        color: '#4d4d4d',
+        opacity: 0.45,
+        y: 6,
       });
 
       // Cinematic overlapping scrub animation
       gsap.to(wordElements, {
         color: '#FFFFFF',
+        opacity: 1,
         y: 0,
-        filter: 'blur(0px)',
         stagger: 0.1, // Overlapping transition for fluidity
         ease: 'power2.out',
         scrollTrigger: {

@@ -89,51 +89,45 @@ export default function InnovationTimeline() {
           invalidateOnRefresh: true,
           onUpdate: () => {
             const viewportWidth = window.innerWidth;
-            const activationLine = viewportWidth * 0.7; // 30% from the right edge
-            const deactivationLine = viewportWidth * 0.1; // far left
+            const activationLine = viewportWidth * 0.7;
+            const deactivationLine = viewportWidth * 0.1;
 
-            let activeCandidates = [];
-
-            itemsRef.current.forEach((item, index) => {
-              if (!item) return;
+            // Batch all DOM reads before any DOM writes to prevent forced reflows
+            const centers = itemsRef.current.map((item) => {
+              if (!item) return null;
               const rect = item.getBoundingClientRect();
-              const itemCenter = rect.left + rect.width / 2;
+              return rect.left + rect.width / 2;
+            });
 
-              // Calculate continuous proximity for smooth opacity fade
+            const activeCandidates = [];
+            let closestDistance = Infinity;
+            let closestIndex = activeIndexRef.current;
+
+            for (let index = 0; index < centers.length; index++) {
+              const itemCenter = centers[index];
+              const item = itemsRef.current[index];
+              if (itemCenter === null || !item) continue;
+
               const proximity = Math.max(
                 0,
-                1 -
-                  Math.abs(viewportWidth / 2 - itemCenter) /
-                    (viewportWidth * 0.7),
+                1 - Math.abs(viewportWidth / 2 - itemCenter) / (viewportWidth * 0.7)
               );
               item.style.setProperty("--proximity", proximity.toFixed(3));
 
-              if (
-                itemCenter <= activationLine &&
-                itemCenter >= deactivationLine
-              ) {
+              if (itemCenter <= activationLine && itemCenter >= deactivationLine) {
                 activeCandidates.push(index);
               }
-            });
-
-            let newActiveIndex = activeIndexRef.current;
-            if (activeCandidates.length > 0) {
-              // Pick the card that most recently entered the activation zone from the right
-              newActiveIndex = activeCandidates[activeCandidates.length - 1];
-            } else {
-              // Fallback if none in zone
-              let closestDistance = Infinity;
-              itemsRef.current.forEach((item, index) => {
-                if (!item) return;
-                const rect = item.getBoundingClientRect();
-                const itemCenter = rect.left + rect.width / 2;
-                const distance = Math.abs(viewportWidth / 2 - itemCenter);
-                if (distance < closestDistance) {
-                  closestDistance = distance;
-                  newActiveIndex = index;
-                }
-              });
+              const distance = Math.abs(viewportWidth / 2 - itemCenter);
+              if (distance < closestDistance) {
+                closestDistance = distance;
+                closestIndex = index;
+              }
             }
+
+            const newActiveIndex =
+              activeCandidates.length > 0
+                ? activeCandidates[activeCandidates.length - 1]
+                : closestIndex;
 
             if (newActiveIndex !== activeIndexRef.current) {
               activeIndexRef.current = newActiveIndex;

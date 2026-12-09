@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from '@studio-freight/lenis';
 import gsap from 'gsap';
@@ -9,10 +9,10 @@ import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import Preloader from './components/Preloader';
 
-import Home from './pages/Home';
-import About from './pages/About';
-import Products from './pages/Products';
-import Contact from './pages/Contact';
+const Home = lazy(() => import('./pages/Home'));
+const About = lazy(() => import('./pages/About'));
+const Products = lazy(() => import('./pages/Products'));
+const Contact = lazy(() => import('./pages/Contact'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -93,11 +93,12 @@ function App() {
     };
 
     gsap.ticker.add(updateLenis);
-    gsap.ticker.lagSmoothing(500, 33);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
       lenis.destroy();
       gsap.ticker.remove(updateLenis);
+      if (window.lenis === lenis) window.lenis = null;
     };
   }, [isPreloading]);
 
@@ -109,14 +110,16 @@ function App() {
       <CustomCursor />
 
       {/* Hide the main app content visually while preloading, but keep it in DOM so it's ready */}
-      <div className="app" style={{ visibility: isPreloading ? 'hidden' : 'visible', opacity: isPreloading ? 0 : 1, transition: 'opacity 1s ease' }}>
+      <div className="app" style={{ visibility: isPreloading ? 'hidden' : 'visible', opacity: isPreloading ? 0 : 1, transition: 'opacity 0.6s ease' }}>
         <Navbar />
-        <Routes>
-          <Route path="/" element={<Home isPreloading={isPreloading} />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/contact" element={<Contact />} />
-        </Routes>
+        <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--bg-deep-space)' }} />}>
+          <Routes>
+            <Route path="/" element={<Home isPreloading={isPreloading} />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/contact" element={<Contact />} />
+          </Routes>
+        </Suspense>
         <Footer />
       </div>
     </BrowserRouter>

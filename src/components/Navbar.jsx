@@ -6,7 +6,7 @@ import MagneticButton from './MagneticButton';
 import './Navbar.css';
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   
@@ -14,20 +14,24 @@ export default function Navbar() {
   const logoRef = useRef(null);
   const linksRef = useRef(null);
 
-  // Scroll detection
+  // Scroll detection (passive + only updates state when threshold crosses)
   useEffect(() => {
+    let lastScrolled = window.scrollY > 20;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      const next = window.scrollY > 20;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
     };
-    
-    window.addEventListener('scroll', handleScroll);
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   // Close mobile menu on route change
   useEffect(() => {
     const t = setTimeout(() => setMobileMenuOpen(false), 0);
-    window.scrollTo(0, 0);
     return () => clearTimeout(t);
   }, [location.pathname]);
 
@@ -113,8 +117,7 @@ export default function Navbar() {
         {/* Prominent Logo */}
         <Link to="/" className="navbar-logo interactive" ref={logoRef}>
           <img 
-            src="/logo.png?v=2" 
-            srcSet="/logo.png?v=2 1x, /logo-hd.png?v=2 2x"
+            src="/logo.webp?v=3" 
             alt="Unified Amines Logo" 
             className="logo-image"
             width="190"
@@ -122,6 +125,11 @@ export default function Navbar() {
             loading="eager"
             decoding="async"
             onError={(e) => { 
+              if (!e.target.dataset.fallback) {
+                e.target.dataset.fallback = '1';
+                e.target.src = '/logo.png?v=3';
+                return;
+              }
               e.target.style.display = 'none'; 
               e.target.nextSibling.style.display = 'block'; 
             }} 

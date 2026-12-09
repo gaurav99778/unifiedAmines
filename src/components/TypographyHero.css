@@ -10,30 +10,28 @@
   overflow: hidden;
 }
 
-/* Ambient Glow Effects - No particles, just pure elegant lighting */
+/* Ambient Glow Effects - Pure radial gradients (zero offscreen GPU blur passes) */
 .typo-hero-ambient {
   position: absolute;
   border-radius: 50%;
-  filter: blur(120px);
   z-index: 1;
   pointer-events: none;
-  opacity: 0.15;
 }
 
 .typo-hero-ambient-blue {
-  width: 60vw;
-  height: 60vh;
-  background: var(--color-brand-blue);
-  top: -10%;
-  left: -10%;
+  width: 75vw;
+  height: 75vh;
+  background: radial-gradient(circle, rgba(10, 58, 138, 0.18) 0%, rgba(10, 58, 138, 0.05) 45%, transparent 72%);
+  top: -15%;
+  left: -15%;
 }
 
 .typo-hero-ambient-orange {
-  width: 50vw;
-  height: 50vh;
-  background: var(--color-brand-orange);
-  bottom: -10%;
-  right: -10%;
+  width: 65vw;
+  height: 65vh;
+  background: radial-gradient(circle, rgba(255, 90, 0, 0.16) 0%, rgba(255, 90, 0, 0.05) 45%, transparent 72%);
+  bottom: -15%;
+  right: -15%;
 }
 
 .typo-hero-content {

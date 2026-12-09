@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck, Factory, Globe2, ArrowRight, Sparkles, CheckCircle2, ChevronRight, Compass } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import ceoCutout from '../assets/ceo-chirag-cutout.png';
+import ceoCutout from '../assets/ceo-chirag-cutout.webp';
 import './CeoMessage.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -203,7 +203,10 @@ export default function CeoMessage() {
                 src={ceoCutout} 
                 alt="Chirag Naik - Founder & Chief Executive Officer" 
                 className="ceo-cutout-img"
-                loading="eager"
+                width="920"
+                height="1058"
+                loading="lazy"
+                decoding="async"
                 onLoad={() => ScrollTrigger.refresh()}
               />
             </div>
